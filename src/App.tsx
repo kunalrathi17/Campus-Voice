@@ -263,7 +263,7 @@ export default function App() {
       if (aiEmbedding) {
         const { data: similarDocs } = await supabase.rpc('match_similar_issues', {
           query_embedding: aiEmbedding,
-          match_threshold: 0.5, 
+          match_threshold: 0.9, 
           match_count: 1 
         });
         
@@ -336,8 +336,14 @@ export default function App() {
   };
 
   const logout = () => {
-    setRole('none'); setUserProfile(null);
-    localStorage.removeItem('cv_role'); localStorage.removeItem('cv_user');
+    setRole('none'); 
+    setUserProfile(null);
+    setCurrentView('dashboard');
+    setSearchQuery('');
+    setActiveFilter('All');
+    localStorage.removeItem('cv_role'); 
+    localStorage.removeItem('cv_user');
+    window.location.reload(); // Force clean reload to clear any residual state
   };
 
   // --- DERIVED DATA & FILTERS ---
