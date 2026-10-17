@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 import { jwtDecode } from 'jwt-decode';
+import { Capacitor } from '@capacitor/core';
+import { GoogleAuth } from '@codetrix-studio/capacitor-google-auth';
 import { 
   Megaphone, ClipboardList, Inbox, RefreshCw, CheckCircle, 
   ArrowUp, MapPin, Clock, User as UserIcon, X, Plus,
@@ -439,7 +441,31 @@ const logout = (e?: React.MouseEvent) => {
   // =========================================================================
   // RENDER: LOGIN SCREEN
   // =========================================================================
-  if (role === 'none') {
+ if (role === 'none') {
+    const handleNativeLogin = async () => {
+      try {
+        await GoogleAuth.initialize({ clientId: GOOGLE_CLIENT_ID, scopes: ['profile', 'email'], grantOfflineAccess: true });
+        const user = await GoogleAuth.signIn();
+        const email = user.email.toLowerCase();
+        const adminEmails = ['kunalrathi0143@gmail.com', 'kunalrathi099@gmail.com'];
+        if (adminEmails.includes(email) || email.endsWith('@iiitn.ac.in')) {
+          const profileData = { name: user.name, email: email, picture: user.imageUrl };
+          setUserProfile(profileData);
+          const newRole = adminEmails.includes(email) ? 'admin' : 'student';
+          setRole(newRole);
+          localStorage.setItem('cv_role', newRole);
+          localStorage.setItem('cv_user', JSON.stringify(profileData));
+          setCurrentView('dashboard');
+          setLoginError('');
+        } else {
+          setLoginError('Access denied. Valid @iiitn.ac.in address required.');
+          await GoogleAuth.signOut();
+        }
+      } catch (err) {
+        setLoginError('Native login failed or cancelled.');
+      }
+    };
+
     return (
       <div className="min-h-screen bg-[#F7F8F5] flex flex-col justify-center items-center p-4">
         <div className="bg-white p-8 rounded-3xl shadow-xl border border-gray-100 w-full max-w-sm text-center">
@@ -447,11 +473,17 @@ const logout = (e?: React.MouseEvent) => {
             <Megaphone className="text-white" size={32} />
           </div>
           <h1 className="text-2xl font-black text-gray-900 mb-2 tracking-tight">CampusVoice</h1>
-          <p className="text-xs text-gray-500 mb-8 font-medium">Campus Voice</p>
+          <p className="text-xs text-gray-500 mb-8 font-medium">Make campus better, together.</p>
           <div className="flex flex-col items-center">
-            <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-              <GoogleLogin onSuccess={handleGoogleSuccess} onError={() => setLoginError('Failed')} theme="filled_blue" size="large" text="continue_with" />
-            </GoogleOAuthProvider>
+            {Capacitor.isNativePlatform() ? (
+              <button onClick={handleNativeLogin} className="w-full bg-[#104B3D] text-white font-bold py-3 px-4 rounded-lg hover:bg-[#0a3329] transition-colors shadow-md">
+                Sign in with Google
+              </button>
+            ) : (
+              <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+                <GoogleLogin onSuccess={handleGoogleSuccess} onError={() => setLoginError('Failed')} theme="filled_blue" size="large" text="continue_with" />
+              </GoogleOAuthProvider>
+            )}
             {loginError && <p className="mt-4 text-xs font-bold text-red-600 bg-red-50 py-2 px-4 rounded-lg">{loginError}</p>}
           </div>
         </div>
@@ -468,7 +500,7 @@ const logout = (e?: React.MouseEvent) => {
       {badge > 0 && <span className="bg-red-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full">{badge}</span>}
     </button>
   );
-
+  
   return (
     <div className="min-h-screen bg-[#F7F8F5] flex font-sans text-gray-900 text-sm">
       {/* ========================================================================= */}
