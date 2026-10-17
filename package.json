@@ -7,8 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview",
-    "postinstall": "prisma skills sync || exit 0"
+    "preview": "vite preview"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.3",
