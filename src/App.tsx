@@ -550,20 +550,23 @@ const logout = (e?: React.MouseEvent) => {
         {/* HEADER */}
         {/* ========================================================================= */}
         <header className="bg-[#F7F8F5] px-4 md:px-6 py-4 flex justify-between items-center sticky top-0 z-10">
-          <div className="relative w-full max-w-sm mr-4">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
-            <input id="search" type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search..." className="w-full bg-white border-none rounded-full py-2 pl-10 pr-4 text-xs shadow-sm outline-none focus:ring-2 focus:ring-[#104B3D]/20" />
+      <div className="relative w-full max-w-sm mr-4">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+        <input id="search" type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search..." className="w-full bg-white border-none rounded-full py-2 pl-10 pr-4 text-xs shadow-sm outline-none focus:ring-2 focus:ring-[#104B3D]/20" />
+      </div>
+      <div className="flex items-center gap-3 md:gap-5 shrink-0">
+        <div className="hidden md:flex items-center gap-2 text-xs font-semibold text-gray-600"><ShieldAlert size={14}/> {role === 'admin' ? 'Admin View' : 'Student View'}</div>
+        <div className="flex items-center gap-2.5 cursor-pointer hover:opacity-80 transition-opacity" onClick={logout} title="Click to logout">
+          <div className="w-8 h-8 rounded-full bg-[#104B3D] text-white flex items-center justify-center font-bold text-xs overflow-hidden shadow-sm">
+            {userProfile?.picture ? <img src={userProfile.picture} alt="Profile" /> : userProfile?.name.charAt(0)}
           </div>
-          <div className="flex items-center gap-3 md:gap-5 shrink-0">
-            <div className="hidden md:flex items-center gap-2 text-xs font-semibold text-gray-600"><ShieldAlert size={14}/> {role === 'admin' ? 'Admin View' : 'Student View'}</div>
-            <div className="flex items-center gap-2.5 cursor-pointer md:cursor-default">
-              <div className="w-8 h-8 rounded-full bg-[#104B3D] text-white flex items-center justify-center font-bold text-xs overflow-hidden shadow-sm">
-                {userProfile?.picture ? <img src={userProfile.picture} alt="Profile" /> : userProfile?.name.charAt(0)}
-              </div>
-              <div className="hidden md:block"><p className="font-bold text-xs leading-none text-gray-900">{userProfile?.name.split(' ')[0]}</p><p className="text-[10px] text-gray-500 font-medium">{role === 'admin' ? 'Administrator' : 'Student'}</p></div>
-            </div>
+          <div className="hidden md:block">
+            <p className="font-bold text-xs leading-none text-gray-900">{userProfile?.name.split(' ')[0]}</p>
+            <p className="text-[10px] text-gray-500 font-medium hover:text-red-500 transition-colors">{role === 'admin' ? 'Administrator' : 'Student'} • Logout</p>
           </div>
-        </header>
+        </div>
+      </div>
+    </header>
 
         <div className="p-4 md:p-6 flex-1 max-w-6xl mx-auto w-full">
           {/* ========================================================================= */}
