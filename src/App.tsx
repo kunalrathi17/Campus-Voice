@@ -335,15 +335,13 @@ export default function App() {
     } catch (err) { setLoginError('Authentication failed.'); }
   };
 
-  const logout = () => {
-    setRole('none'); 
+const logout = (e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    localStorage.clear();
+    setRole('none');
     setUserProfile(null);
     setCurrentView('dashboard');
-    setSearchQuery('');
-    setActiveFilter('All');
-    localStorage.removeItem('cv_role'); 
-    localStorage.removeItem('cv_user');
-    window.location.reload(); // Force clean reload to clear any residual state
+    window.location.href = window.location.origin; // Hard redirect clears Chrome desktop memory
   };
 
   // --- DERIVED DATA & FILTERS ---
@@ -352,8 +350,8 @@ export default function App() {
   
   const countByStatus = (status: string) => parentIssues.filter(i => i.status === status || (status === 'Open' && i.status === 'Reported')).length;
   
-  const displayIssues = useMemo(() => {
-    return issues.filter(issue => {
+ const displayIssues = useMemo(() => {
+    const filtered = issues.filter(issue => {
       const matchesCat = activeFilter === 'All' || issue.category === activeFilter;
       const matchesSearch = searchQuery === '' || issue.title.toLowerCase().includes(searchQuery.toLowerCase()) || issue.ticketId.toLowerCase().includes(searchQuery.toLowerCase());
       
@@ -369,8 +367,10 @@ export default function App() {
       }
       return matchesCat && matchesSearch && matchesView;
     });
-  }, [issues, activeFilter, searchQuery, currentView, userProfile]);
 
+    // Sort by highest upvotes first
+    return filtered.sort((a, b) => b.upvotesCount - a.upvotesCount);
+  }, [issues, activeFilter, searchQuery, currentView, userProfile]);
   const totalIssues = activeParentIssues.length;
 
   const metrics = useMemo(() => {
@@ -726,7 +726,7 @@ export default function App() {
                 <div className="bg-[#E9F3EB] rounded-2xl p-5 md:p-8 flex justify-between items-center mb-6 relative overflow-hidden shadow-sm">
                   <div className="relative z-10 max-w-lg">
                     <p className="text-[#104B3D] text-[10px] font-bold tracking-widest uppercase mb-2">Welcome to</p>
-                    <h2 className="text-2xl md:text-4xl font-black text-[#104B3D] mb-3 leading-tight">Campus Voice</h2>
+                    <h2 className="text-2xl md:text-4xl font-black text-[#104B3D] mb-3 leading-tight">CampusVoice</h2>
                     <p className="text-[#104B3D]/80 text-xs md:text-sm mb-6 font-medium">~ By Campus Catalyst <br /><br /> Raise an issue. Support your peers. Track the change.</p>
                     <button onClick={() => setIsReportOpen(true)} className="hidden md:flex bg-[#104B3D] hover:bg-[#0a3329] text-white font-bold py-2.5 px-5 rounded-full items-center gap-2 text-sm transition-transform hover:scale-105 shadow-md shadow-[#104B3D]/20">
                       <Megaphone size={16} /> Report an Issue
