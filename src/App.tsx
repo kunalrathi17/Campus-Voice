@@ -263,7 +263,7 @@ export default function App() {
       if (aiEmbedding) {
         const { data: similarDocs } = await supabase.rpc('match_similar_issues', {
           query_embedding: aiEmbedding,
-          match_threshold: 0.9, 
+          match_threshold: 0.75, 
           match_count: 1 
         });
         
@@ -730,7 +730,7 @@ const logout = (e?: React.MouseEvent) => {
                   <div className="relative z-10 max-w-lg">
                     <p className="text-[#104B3D] text-[10px] font-bold tracking-widest uppercase mb-2">Welcome to</p>
                     <h2 className="text-2xl md:text-4xl font-black text-[#104B3D] mb-3 leading-tight">CampusVoice</h2>
-                    <p className="text-[#104B3D]/80 text-xs md:text-sm mb-6 font-medium">~ By Campus Catalyst <br /><br /> Raise an issue. Support your peers. Track the change.</p>
+                    <p className="text-[#104B3D]/80 text-xs md:text-sm mb-6 font-medium">Raise an issue. Support your peers. Track the change.</p>
                     <button onClick={() => setIsReportOpen(true)} className="hidden md:flex bg-[#104B3D] hover:bg-[#0a3329] text-white font-bold py-2.5 px-5 rounded-full items-center gap-2 text-sm transition-transform hover:scale-105 shadow-md shadow-[#104B3D]/20">
                       <Megaphone size={16} /> Report an Issue
                     </button>
