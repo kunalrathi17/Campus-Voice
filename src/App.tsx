@@ -337,13 +337,24 @@ export default function App() {
     } catch (err) { setLoginError('Authentication failed.'); }
   };
 
-const logout = (e?: React.MouseEvent) => {
+const logout = async (e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
+    
+    // Force the native Android Google session to completely clear
+    if (Capacitor.isNativePlatform()) {
+      try {
+        await GoogleAuth.signOut();
+      } catch (error) {
+        console.error("Native logout error:", error);
+      }
+    }
+
+    // Clear local web state and hard reload
     localStorage.clear();
     setRole('none');
     setUserProfile(null);
     setCurrentView('dashboard');
-    window.location.href = window.location.origin; // Hard redirect clears Chrome desktop memory
+    window.location.href = window.location.origin; 
   };
 
   // --- DERIVED DATA & FILTERS ---
@@ -577,11 +588,11 @@ const logout = (e?: React.MouseEvent) => {
       </nav>
 
       {/* MAIN CONTENT AREA - Added bottom padding to clear the mobile nav */}
-      <main className="flex-1 md:ml-56 flex flex-col min-h-screen pb-24 md:pb-6">
+      <main className="flex-1 md:ml-56 flex flex-col min-h-screen pb-24 md:pb-6 w-full max-w-[100vw] overflow-x-hidden">
         {/* ========================================================================= */}
         {/* HEADER */}
         {/* ========================================================================= */}
-        <header className="bg-[#F7F8F5] px-4 md:px-6 py-4 flex justify-between items-center sticky top-0 z-10">
+        <header className="bg-[#F7F8F5] px-4 md:px-6 py-4 flex justify-between items-center sticky top-0 z-10 w-full max-w-[100vw]">
       <div className="relative w-full max-w-sm mr-4">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
         <input id="search" type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search..." className="w-full bg-white border-none rounded-full py-2 pl-10 pr-4 text-xs shadow-sm outline-none focus:ring-2 focus:ring-[#104B3D]/20" />
@@ -773,11 +784,11 @@ const logout = (e?: React.MouseEvent) => {
                 </div>
               )}
 
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4 mb-8">
-                <div className="bg-white rounded-xl p-4 md:p-5 shadow-sm border border-gray-100 flex flex-col md:flex-row items-center md:items-start gap-2 md:gap-4 text-center md:text-left"><div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-red-50 flex items-center justify-center text-red-600"><AlertCircle size={20}/></div><div><p className="text-xl md:text-2xl font-black text-gray-900">{countByStatus('Open')}</p><p className="text-[10px] md:text-xs font-semibold text-gray-500">Open Issues</p></div></div>
-                <div className="bg-white rounded-xl p-4 md:p-5 shadow-sm border border-gray-100 flex flex-col md:flex-row items-center md:items-start gap-2 md:gap-4 text-center md:text-left"><div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-orange-50 flex items-center justify-center text-orange-600"><Clock size={20}/></div><div><p className="text-xl md:text-2xl font-black text-gray-900">{countByStatus('In Progress')}</p><p className="text-[10px] md:text-xs font-semibold text-gray-500">In Progress</p></div></div>
-                <div className="col-span-2 md:col-span-1 bg-white rounded-xl p-4 md:p-5 shadow-sm border border-gray-100 flex flex-row items-center justify-center md:justify-start gap-4"><div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-green-50 flex items-center justify-center text-green-600"><CheckCircle size={20}/></div><div><p className="text-xl md:text-2xl font-black text-gray-900">{countByStatus('Resolved')}</p><p className="text-[10px] md:text-xs font-semibold text-gray-500">Resolved</p></div></div>
-              </div>
+<div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 md:gap-4 mb-6 md:mb-8">
+  <div className="bg-white rounded-xl p-3 md:p-5 shadow-sm border border-gray-100 flex flex-col md:flex-row items-center md:items-start gap-2 md:gap-4 text-center md:text-left"><div className="w-8 h-8 md:w-12 md:h-12 rounded-full bg-red-50 flex items-center justify-center text-red-600"><AlertCircle className="w-4 h-4 md:w-5 md:h-5"/></div><div><p className="text-lg md:text-2xl font-black text-gray-900 leading-none">{countByStatus('Open')}</p><p className="text-[9px] md:text-xs font-semibold text-gray-500 mt-1">Open</p></div></div>
+  <div className="bg-white rounded-xl p-3 md:p-5 shadow-sm border border-gray-100 flex flex-col md:flex-row items-center md:items-start gap-2 md:gap-4 text-center md:text-left"><div className="w-8 h-8 md:w-12 md:h-12 rounded-full bg-orange-50 flex items-center justify-center text-orange-600"><Clock className="w-4 h-4 md:w-5 md:h-5"/></div><div><p className="text-lg md:text-2xl font-black text-gray-900 leading-none">{countByStatus('In Progress')}</p><p className="text-[9px] md:text-xs font-semibold text-gray-500 mt-1">Progress</p></div></div>
+  <div className="col-span-2 md:col-span-1 bg-white rounded-xl p-3 md:p-5 shadow-sm border border-gray-100 flex flex-row items-center justify-center md:justify-start gap-3 md:gap-4"><div className="w-8 h-8 md:w-12 md:h-12 rounded-full bg-green-50 flex items-center justify-center text-green-600"><CheckCircle className="w-4 h-4 md:w-5 md:h-5"/></div><div><p className="text-lg md:text-2xl font-black text-gray-900 leading-none">{countByStatus('Resolved')}</p><p className="text-[9px] md:text-xs font-semibold text-gray-500 mt-1">Resolved</p></div></div>
+</div>
 
               <div className="flex flex-col lg:flex-row gap-6">
                 <div className="flex-1 min-w-0">
