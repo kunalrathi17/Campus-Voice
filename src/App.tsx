@@ -8,7 +8,7 @@ import {
   ArrowUp, MapPin, Clock, User as UserIcon, X, Plus,
   Search, Home, LayoutDashboard, FileText, Users, Settings,
   Bell, MessageSquare, AlertCircle, ShieldAlert,
-  Star, Lightbulb, TrendingUp, Wifi, Building, Bus, 
+   Lightbulb, TrendingUp, Wifi, Building, Bus, 
   GraduationCap, Utensils, Download, Trash2, Archive, Send,
   Image as ImageIcon, MessageCircle, Link2, Camera, Calendar, LogOut
 } from 'lucide-react';
