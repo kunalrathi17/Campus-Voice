@@ -513,7 +513,7 @@ const logout = async (e?: React.MouseEvent) => {
   );
   
   return (
-    <div className="min-h-screen bg-[#F7F8F5] flex font-sans text-gray-900 text-sm">
+    <div className="min-h-screen bg-[#F7F8F5] flex font-sans text-gray-900 text-sm w-full max-w-[100vw] overflow-x-hidden">
       {/* ========================================================================= */}
       {/* DESKTOP SIDEBAR */}
       {/* ========================================================================= */}
@@ -797,7 +797,7 @@ const logout = async (e?: React.MouseEvent) => {
                     {currentView === 'dashboard' && (<button onClick={() => setCurrentView('my-reports')} className="text-xs font-bold text-[#104B3D] hover:underline self-start sm:self-auto">View my reports →</button>)}
                   </div>
                   
-                  <div className="flex overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 gap-2 mb-4 hide-scrollbar">
+                  <div className="flex flex-wrap pb-2 gap-2 mb-4">
                     {['All', 'Food & Mess', 'Hostel', 'Infrastructure', 'Academics', 'Transport'].map(cat => (
                       <button key={cat} onClick={() => setActiveFilter(cat)} className={`whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold border transition-colors ${activeFilter === cat ? 'bg-[#104B3D] text-white border-[#104B3D]' : 'bg-white text-gray-600 hover:border-[#104B3D]/30'}`}>{cat}</button>
                     ))}
