@@ -32,13 +32,12 @@ Experience the platform live on the web or download the fully native Android app
 * **Authentication:** Native Google Sign-In & `@react-oauth/google`
 * **Cloud Hosting:** Vercel
 
-## ⚙️ Local Development
+## 🌍 Live Deployment & Platform Access
 
-1. Clone the repository: `git clone https://github.com/kunalrathi17/Campus-Voice.git`
-2. Install dependencies: `npm install`
-3. Configure environment variables in `.env` (Supabase URL, Anon Key, Gemini API Key, Google Client ID).
-4. Start the local server: `npm run dev`
-5. Sync with Android Studio: `npx cap sync android`
+CampusVoice is actively hosted in a production environment. Evaluators and users can interact with the live platform immediately without any local repository configuration.
+
+* **💻 Cloud Web Portal:** Access the fully responsive administrative and student dashboard directly at [campus-voice-phi.vercel.app](https://campus-voice-phi.vercel.app).
+* **📱 Native Android Application:** To evaluate the mobile-optimized native build, navigate to the web portal on any Android device and select **Get the Android App** from the authentication interface. The production APK is securely hosted and distributed via our Vercel edge network.
 
 ---
 *Engineered to build a better, more responsive campus.*
