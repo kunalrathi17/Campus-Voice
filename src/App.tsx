@@ -496,6 +496,19 @@ const logout = async (e?: React.MouseEvent) => {
               </GoogleOAuthProvider>
             )}
             {loginError && <p className="mt-4 text-xs font-bold text-red-600 bg-red-50 py-2 px-4 rounded-lg">{loginError}</p>}
+            {/* ONLY SHOW DOWNLOAD BUTTON ON THE WEBSITE */}
+            {!Capacitor.isNativePlatform() && (
+              <div className="mt-8 pt-6 border-t border-gray-100 w-full">
+                <a 
+                  href="/campus-voice.apk" 
+                  download 
+                  className="flex items-center justify-center gap-2 w-full bg-white border-2 border-[#104B3D] text-[#104B3D] font-bold py-2.5 px-4 rounded-lg hover:bg-[#104B3D] hover:text-white transition-colors shadow-sm"
+                >
+                  <Download size={18} />
+                  Get the Android App
+                </a>
+              </div>
+            )}
           </div>
         </div>
       </div>
