@@ -1,75 +1,44 @@
-# React + TypeScript + Vite
+# 📢 CampusVoice.ai
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+> **The AI-Powered Grievance Intelligence System**  
+> Transforming scattered campus complaints into structured, actionable data.
 
-Currently, two official plugins are available:
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new)
+![React](https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB)
+![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)
+![Android](https://img.shields.io/badge/Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+CampusVoice is a production-ready, cross-platform intelligence portal designed to bridge the gap between student feedback and administrative action. By utilizing advanced vector embeddings, the platform prevents administrative fatigue by autonomously identifying and merging semantically identical grievances in real-time.
 
-## React Compiler
+## 🚀 Live Demo & Native App
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Experience the platform live on the web or download the fully native Android application:
+* **Web Platform:** [campus-voice-phi.vercel.app](https://campus-voice-phi.vercel.app)
+* **Android APK:** Click the "Get the Android App" button directly on the web login screen to download the native application.
 
-## Expanding the ESLint configuration
+## ✨ Core Architecture
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+* **🧠 Semantic AI Grouping:** Powered by Google's Gemini `text-embedding-004` model (3072 dimensions) to instantly detect contextual overlap and deduplicate reports (e.g., merging "Wi-Fi is down" with "No internet access on floor 2").
+* **📱 Native Mobile Experience:** Wrapped via Capacitor, delivering a highly responsive UI and native Android OS Google Authentication.
+* **📊 Administrative Intelligence:** A live-updating analytics dashboard providing category breakdowns, resolution tracking, and campus-wide trend analysis.
+* **🔒 Enterprise Security:** Fortified by Supabase Row Level Security (RLS), ensuring strict data isolation between student submissions and administrative privileges.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## 🛠 Tech Stack
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+* **Frontend:** React (Vite), Tailwind CSS, Lucide Icons
+* **Backend & Database:** Supabase (PostgreSQL with `pgvector` extension)
+* **AI Engine:** Google Gemini API (Vector Embeddings)
+* **Mobile Compilation:** Capacitor, Android Studio
+* **Authentication:** Native Google Sign-In & `@react-oauth/google`
+* **Cloud Hosting:** Vercel
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## ⚙️ Local Development
 
-```
+1. Clone the repository: `git clone https://github.com/kunalrathi17/Campus-Voice.git`
+2. Install dependencies: `npm install`
+3. Configure environment variables in `.env` (Supabase URL, Anon Key, Gemini API Key, Google Client ID).
+4. Start the local server: `npm run dev`
+5. Sync with Android Studio: `npx cap sync android`
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+---
+*Engineered to build a better, more responsive campus.*
