@@ -253,9 +253,12 @@ const handleDeleteIssue = async (id: string, e?: React.MouseEvent) => {
     }
   };
 
-  const handleSubmitIssue = async (e: React.FormEvent) => {
+const handleSubmitIssue = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formTitle || !formDesc || !formLocation) return;
+    if (!formTitle || !formDesc || !formLocation) {
+      alert("Please fill in all required fields (Title, Description, Location).");
+      return;
+    }
     setIsSubmitting(true);
 
     let finalImageUrl = '';
@@ -265,7 +268,7 @@ const handleDeleteIssue = async (id: string, e?: React.MouseEvent) => {
     if (formImage) {
       try {
         const fileExt = formImage.name.split('.').pop();
-        const filePath = `${userProfile?.email}/${Math.random()}.${fileExt}`;
+        const filePath = `${userProfile?.email || 'user'}/${Math.random()}.${fileExt}`;
         const { error: uploadError } = await supabase.storage.from('issue-images').upload(filePath, formImage);
         if (!uploadError) {
           finalImageUrl = supabase.storage.from('issue-images').getPublicUrl(filePath).data.publicUrl;
@@ -289,13 +292,8 @@ const handleDeleteIssue = async (id: string, e?: React.MouseEvent) => {
       
       const aiData = await aiResponse.json();
       
-      if (!aiResponse.ok) {
-        console.warn("Gemini AI API Error:", aiData.error?.message);
-      } else {
-        aiEmbedding = aiData?.embedding?.values || null;
-      }
-
-      if (aiEmbedding) {
+      if (aiResponse.ok && aiData?.embedding?.values) {
+        aiEmbedding = aiData.embedding.values;
         const { data: similarDocs } = await supabase.rpc('match_similar_issues', {
           query_embedding: aiEmbedding,
           match_threshold: 0.5, 
@@ -306,19 +304,28 @@ const handleDeleteIssue = async (id: string, e?: React.MouseEvent) => {
           const potentialParent = issues.find(i => i.id === similarDocs[0].id);
           assignedParentId = potentialParent?.parentId ? potentialParent.parentId : similarDocs[0].id;
         }
-      }  
+      }
     } catch (err) {
-      console.error("Gemini AI Grouping crashed safely.", err);
+      console.warn("AI Grouping bypassed safely:", err);
     }
 
     const newTicketId = `CV-${Math.floor(1000 + Math.random() * 9000)}`;
     const now = new Date().toISOString();
 
     const newIssuePayload = {
-      id: crypto.randomUUID(), ticketId: newTicketId, title: formTitle, description: formDesc,
-      category: formCategory, status: 'Open', location: formLocation,
+      id: crypto.randomUUID(), 
+      ticketId: newTicketId, 
+      title: formTitle, 
+      description: formDesc,
+      category: formCategory, 
+      status: 'Open', 
+      location: formLocation,
       authorName: isAnonymous ? 'Anonymous student' : (userProfile?.name || 'Student'),
-      authorEmail: userProfile?.email || '', isAnonymous, upvotesCount: 0, upvotedBy: [], updatesCount: 0,
+      authorEmail: userProfile?.email || '', 
+      isAnonymous, 
+      upvotesCount: 0, 
+      upvotedBy: [], 
+      updatesCount: 0,
       createdAt: now,
       imageUrl: finalImageUrl,
       statusHistory: [{ status: 'Open', date: now }],
@@ -331,13 +338,18 @@ const handleDeleteIssue = async (id: string, e?: React.MouseEvent) => {
     
     if (error) {
       alert("Database failed to save ticket: " + error.message);
-      console.error(error);
+      console.error("Supabase Error Details:", error);
     } else {
-      setIsReportOpen(false); setFormTitle(''); setFormDesc(''); setFormLocation(''); 
-      setFormImage(null); setImagePreview(null); fetchIssues();
+      setIsReportOpen(false); 
+      setFormTitle(''); 
+      setFormDesc(''); 
+      setFormLocation(''); 
+      setFormImage(null); 
+      setImagePreview(null); 
+      fetchIssues();
     }
   };
-
+  
   const exportToCSV = () => {
     const parentIssuesList = issues.filter(i => !i.parentId);
     const headers = ['Ticket ID', 'Title', 'Category', 'Location', 'Status', 'Upvotes', 'Date', 'Grouped Count'];
