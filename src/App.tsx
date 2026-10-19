@@ -221,15 +221,30 @@ export default function App() {
     await supabase.from('Issue').update({ status: newStatus, statusHistory: updatedHistory }).eq('id', id);
   };
 
-  const handleDeleteIssue = async (id: string, e?: React.MouseEvent) => {
-    if (e) e.stopPropagation();
-    if (!window.confirm("Are you sure you want to permanently delete this issue and all grouped complaints?")) return;
-    setIssues(issues.filter(i => i.id !== id && i.parentId !== id));
-    if (selectedIssue?.id === id) setSelectedIssue(null);
-    if (selectedActionIssue?.id === id) setSelectedActionIssue(null);
+const handleDeleteIssue = async (id: string, e?: React.MouseEvent) => {
+  if (e) e.stopPropagation();
+  if (!confirm("Are you sure you want to permanently delete this complaint?")) return;
+
+  try {
+    // 1. Unlink or remove any child/grouped complaints first
+    await supabase.from('Issue').update({ parentId: null }).eq('parentId', id);
+
+    // 2. Delete the target complaint from Supabase
     const { error } = await supabase.from('Issue').delete().eq('id', id);
-    if (error) { alert("Error deleting issue: " + error.message); fetchIssues(); }
-  };
+
+    if (error) {
+      console.error("Supabase delete error:", error);
+      alert("Failed to delete from database: " + error.message);
+      return;
+    }
+
+    // 3. Update local state
+    setIssues((prev) => prev.filter((issue) => issue.id !== id));
+  } catch (err: any) {
+    console.error("Delete error:", err);
+    alert("Error deleting ticket: " + (err.message || err));
+  }
+};
 
   const handleAdminUpdate = async (id: string, text: string) => {
     if (!text.trim()) return;
