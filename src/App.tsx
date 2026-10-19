@@ -334,7 +334,7 @@ const handleDeleteIssue = async (id: string, e?: React.MouseEvent) => {
       if (aiEmbedding) {
         const { data: similarDocs } = await supabase.rpc('match_similar_issues', {
           query_embedding: aiEmbedding,
-          match_threshold: 0.85, 
+          match_threshold: 0.5, 
           match_count: 1 
         });
         
