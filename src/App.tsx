@@ -11,7 +11,7 @@ import {
   Bell, MessageSquare, AlertCircle, ShieldAlert,
    Lightbulb, TrendingUp, Wifi, Building, Bus, 
   GraduationCap, Utensils, Download, Trash2, Archive, Send,
-  Image as ImageIcon, MessageCircle, Link2, Camera, Calendar, LogOut
+  Image as ImageIcon, MessageCircle, Link2, Camera, Calendar,Unlink, LogOut
 } from 'lucide-react';
 import { supabase } from './supabaseClient';
 
@@ -1189,6 +1189,50 @@ const logout = async (e?: React.MouseEvent) => {
                 </button>
               </div>
             )}
+            
+              {/* UNGROUP MY COMPLAINT BUTTON */}
+{userProfile && userProfile.email === (child as any).authorEmail && (child as any).parentId === selectedIssue.id && (
+  <div className="mt-2 pt-2 border-t border-gray-200/60 flex justify-end">
+    <button
+      onClick={async (e) => {
+        e.stopPropagation();
+
+        if (
+          !confirm(
+            "Ungroup your complaint? It will appear as an independent issue."
+          )
+        ) {
+          return;
+        }
+
+        const { error } = await supabase
+          .from('Issue')
+          .update({ parentId: null })
+          .eq('id', (child as any).id)
+          .eq('parentId', selectedIssue.id);
+
+        if (error) {
+          alert("Failed to ungroup complaint: " + error.message);
+          return;
+        }
+
+        setIssues((prev: any[]) =>
+          prev.map((issue: any) =>
+            issue.id === (child as any).id
+              ? { ...issue, parentId: null }
+              : issue
+          )
+        );
+
+        alert("Your complaint is now an independent issue.");
+      }}
+      className="flex items-center gap-1 px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-lg font-bold text-[10px] transition-colors"
+    >
+      <Unlink size={12} />
+      Ungroup My Complaint
+    </button>
+  </div>
+)}
           </div>
         ))}
     </div>
