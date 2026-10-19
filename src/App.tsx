@@ -25,21 +25,25 @@ const checkContentSafety = async (text: string): Promise<boolean> => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: `Analyze the following student complaint for profanity, hate speech, severe toxicity, or inappropriate language. Respond ONLY with the exact word SAFE or UNSAFE. Do not include any punctuation, periods, or markdown.\n\nText: "${text}"` }] }]
+        contents: [{ parts: [{ text: `Analyze the following student complaint for profanity, hate speech, severe toxicity, or inappropriate language. Respond ONLY with the exact word SAFE or UNSAFE.\n\nText: "${text}"` }] }]
       })
     });
     const data = await response.json();
     
-    // Extract the raw text from Gemini and force it to uppercase
-    const verdict = data.candidates?.[0]?.content?.parts?.[0]?.text?.toUpperCase() || 'SAFE';
+    // 1. Catch Google safety blocks directly
+    if (data.promptFeedback?.blockReason || data.candidates?.[0]?.finishReason === 'SAFETY') {
+      return false;
+    }
     
-    // Check if the response CONTAINS the word unsafe, ignoring any periods or markdown
+    // 2. Evaluate model text response
+    const verdict = data.candidates?.[0]?.content?.parts?.[0]?.text?.toUpperCase() || 'SAFE';
     return !verdict.includes('UNSAFE');
   } catch (error) {
     console.error("AI Moderation Error:", error);
     return true; 
   }
 };
+
 
 // --- TYPES ---
 type Category = 'Hostel' | 'Food & Mess' | 'Academics' | 'Infrastructure' | 'Transport' | 'Other';
