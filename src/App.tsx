@@ -18,6 +18,25 @@ import { supabase } from './supabaseClient';
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || "791187421508-ipi92ima7gde5v04lrscad8k1un2gd4t.apps.googleusercontent.com";
 const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY || "YOUR_API_KEY_HERE";
 
+const checkContentSafety = async (text: string): Promise<boolean> => {
+  if (!text.trim()) return true;
+  try {
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: `Analyze the following student complaint for profanity, hate speech, severe toxicity, or inappropriate language. Respond ONLY with the exact word SAFE or UNSAFE.\n\nText: "${text}"` }] }]
+      })
+    });
+    const data = await response.json();
+    const verdict = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim().toUpperCase() || 'SAFE';
+    return verdict !== 'UNSAFE';
+  } catch (error) {
+    console.error("AI Moderation Error:", error);
+    return true; // Fail-open so we don't block real tickets if the network drops
+  }
+};
+
 // --- TYPES ---
 type Category = 'Hostel' | 'Food & Mess' | 'Academics' | 'Infrastructure' | 'Transport' | 'Other';
 type Status = 'Under Review' | 'In Progress' | 'Resolved' | 'Reported' | 'Open' | 'Closed';
@@ -242,6 +261,15 @@ export default function App() {
     e.preventDefault();
     if (!formTitle || !formDesc || !formLocation) return;
     setIsSubmitting(true);
+    // --- AI CONTENT MODERATION GUARDRAIL ---
+    const isSafe = await checkContentSafety(`${formTitle} ${formDesc}`);
+    
+    if (!isSafe) {
+      alert("⚠️ Submission Blocked: Our AI moderator detected inappropriate or offensive language. Please revise your complaint to maintain professional campus standards.");
+      setIsSubmitting(false);
+      return; 
+    }
+    // ---------------------------------------
 
     let finalImageUrl = '';
     let aiEmbedding = null;
