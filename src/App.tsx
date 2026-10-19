@@ -1106,31 +1106,96 @@ const logout = async (e?: React.MouseEvent) => {
                     <div className="flex items-center gap-3"><UserIcon size={14} className="text-gray-400 md:w-4 md:h-4" /> <span>By {selectedIssue.isAnonymous ? 'Anonymous' : selectedIssue.authorName}</span></div>
                   </div>
 
-                  {/* GROUPED COMPLAINTS DISPLAY */}
-                  {issues.filter(i => i.parentId === selectedIssue.id).length > 0 && (
-                    <div className="mt-6 md:mt-8 border-t border-gray-100 pt-5 md:pt-6">
-                      <h4 className="text-[9px] md:text-[10px] font-black text-gray-500 uppercase tracking-widest mb-3 md:mb-4 flex items-center gap-1.5"><Users size={12}/> Grouped Similar Complaints ({issues.filter(i => i.parentId === selectedIssue.id).length})</h4>
-                      <div className="space-y-3">
-                        {issues.filter(i => i.parentId === selectedIssue.id).map(child => (
-                          <div key={child.id} className="p-3 md:p-4 bg-gray-50 rounded-xl border border-gray-100 relative overflow-hidden">
-                            <div className="absolute top-0 left-0 w-1 h-full bg-[#104B3D]/20"></div>
-                            <div className="flex justify-between items-start mb-1">
-                              <span className="text-[9px] md:text-[10px] font-bold text-gray-400">{child.ticketId}</span>
-                              <span className="text-[8px] md:text-[9px] text-gray-400">{formatTimeAgo(child.createdAt)}</span>
-                            </div>
-                            <h5 className="font-bold text-xs md:text-sm text-gray-800 mb-1">{child.title}</h5>
-                            <p className="text-[11px] md:text-xs text-gray-600 line-clamp-2 mb-2">{child.description}</p>
-                            <div className="flex items-center justify-between">
-                                <p className="text-[9px] md:text-[10px] font-medium text-gray-500 flex items-center gap-1"><UserIcon size={10}/> By {child.isAnonymous ? 'Anonymous' : child.authorName}</p>
-                                {child.imageUrl && <span className="text-[8px] md:text-[9px] font-bold text-gray-400 flex items-center gap-1"><ImageIcon size={10}/> Evidence attached</span>}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
 
-                  {/* ADMIN RESPONSE DISPLAY */}
+{/* GROUPED COMPLAINTS DISPLAY */}
+{issues.filter(i => i.parentId === selectedIssue.id).length > 0 && (
+  <div className="mt-6 md:mt-8 border-t border-gray-100 pt-5 md:pt-6">
+    <h4 className="text-[9px] md:text-[10px] font-black text-gray-500 uppercase tracking-widest mb-3 md:mb-4 flex items-center gap-1.5">
+      <Users size={12} />
+      Grouped Similar Complaints (
+      {issues.filter(i => i.parentId === selectedIssue.id).length})
+    </h4>
+
+    <div className="space-y-3">
+      {issues
+        .filter(i => i.parentId === selectedIssue.id)
+        .map(child => (
+          <div
+            key={child.id}
+            className="p-3 md:p-4 bg-gray-50 rounded-xl border border-gray-100 relative overflow-hidden"
+          >
+            <div className="absolute top-0 left-0 w-1 h-full bg-[#104B3D]/20" />
+
+            <div className="flex justify-between items-start mb-1">
+              <span className="text-[9px] md:text-[10px] font-bold text-gray-400">
+                {child.ticketId}
+              </span>
+              <span className="text-[8px] md:text-[9px] text-gray-400">
+                {formatTimeAgo(child.createdAt)}
+              </span>
+            </div>
+
+            <h5 className="font-bold text-xs md:text-sm text-gray-800 mb-1">
+              {child.title}
+            </h5>
+
+            <p className="text-[11px] md:text-xs text-gray-600 line-clamp-2 mb-2">
+              {child.description}
+            </p>
+
+            <div className="flex items-center justify-between">
+              <p className="text-[9px] md:text-[10px] font-medium text-gray-500 flex items-center gap-1">
+                <UserIcon size={10} />
+                By {child.isAnonymous ? 'Anonymous' : child.authorName}
+              </p>
+
+              {child.imageUrl && (
+                <span className="text-[8px] md:text-[9px] font-bold text-gray-400 flex items-center gap-1">
+                  <ImageIcon size={10} />
+                  Evidence attached
+                </span>
+              )}
+            </div>
+
+            {/* CHILD DELETE BUTTON */}
+            {userProfile?.email === child.authorEmail && (
+              <div className="mt-2 pt-2 border-t border-gray-200/60 flex justify-end">
+                <button
+                  onClick={async (e) => {
+                    e.stopPropagation();
+
+                    if (!confirm("Permanently delete your complaint from this group?")) {
+                      return;
+                    }
+
+                    const { error } = await supabase
+                      .from('Issue')
+                      .delete()
+                      .eq('id', child.id);
+
+                    if (error) {
+                      alert("Failed to delete: " + error.message);
+                    } else {
+                      setIssues(prev =>
+                        prev.filter(i => i.id !== child.id)
+                      );
+                      alert("Your complaint has been deleted.");
+                    }
+                  }}
+                  className="flex items-center gap-1 px-2.5 py-1 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg font-bold text-[10px] transition-colors"
+                >
+                  <Trash2 size={12} />
+                  Delete My Complaint
+                </button>
+              </div>
+            )}
+          </div>
+        ))}
+    </div>
+  </div>
+)}
+
+{/* ADMIN RESPONSE DISPLAY */}
                   {selectedIssue.adminResponse && (
                     <div className="mt-5 md:mt-6 p-4 bg-blue-50 rounded-xl border border-blue-100">
                       <p className="text-[9px] md:text-[10px] font-black text-blue-800 uppercase tracking-widest mb-1 flex items-center gap-1"><ShieldAlert size={12}/> Official Admin Update</p>
