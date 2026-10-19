@@ -296,7 +296,7 @@ const handleSubmitIssue = async (e: React.FormEvent) => {
         aiEmbedding = aiData.embedding.values;
         const { data: similarDocs } = await supabase.rpc('match_similar_issues', {
           query_embedding: aiEmbedding,
-          match_threshold: 0.5, 
+          match_threshold: 0.85, 
           match_count: 1 
         });
         
@@ -349,7 +349,7 @@ const handleSubmitIssue = async (e: React.FormEvent) => {
       fetchIssues();
     }
   };
-  
+
   const exportToCSV = () => {
     const parentIssuesList = issues.filter(i => !i.parentId);
     const headers = ['Ticket ID', 'Title', 'Category', 'Location', 'Status', 'Upvotes', 'Date', 'Grouped Count'];
@@ -1137,7 +1137,31 @@ const logout = async (e?: React.MouseEvent) => {
                       <p className="text-xs md:text-sm text-blue-900 font-medium">{selectedIssue.adminResponse}</p>
                     </div>
                   )}
-
+{/* STUDENT DELETE BUTTON (Only visible to the author of the complaint) */}
+              {userProfile?.email === selectedIssue.authorEmail && (
+                <div className="mt-4 pt-4 border-t border-gray-100 flex justify-end">
+                  <button 
+                    onClick={async () => {
+                      if (!confirm("Are you sure you want to permanently delete your complaint?")) return;
+                      
+                      await supabase.from('Issue').update({ parentId: null }).eq('parentId', selectedIssue.id);
+                      
+                      const { error } = await supabase.from('Issue').delete().eq('id', selectedIssue.id);
+                      
+                      if (error) {
+                        alert("Failed to delete: " + error.message);
+                      } else {
+                        setIssues(prev => prev.filter(i => i.id !== selectedIssue.id));
+                        setSelectedIssue(null);
+                        alert("Your complaint has been permanently deleted.");
+                      }
+                    }}
+                    className="flex items-center gap-1.5 px-4 py-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-xl font-bold text-xs transition-colors"
+                  >
+                    <Trash2 size={14} /> Delete My Complaint
+                  </button>
+                </div>
+              )}
                   {/* STUDENT FEEDBACK DISPLAY */}
                   {selectedIssue.status === 'Closed' && selectedIssue.studentFeedback && (
                     <div className="mt-4 p-4 bg-gray-50 rounded-xl border border-gray-200">
