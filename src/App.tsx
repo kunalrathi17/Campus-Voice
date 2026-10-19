@@ -1,3 +1,4 @@
+import { App as CapacitorApp } from '@capacitor/app';
 import React, { useState, useEffect, useMemo } from 'react';
 import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 import { jwtDecode } from 'jwt-decode';
@@ -133,6 +134,23 @@ export default function App() {
       return () => { supabase.removeChannel(subscription); };
     }
   }, [role]);
+
+  useEffect(() => {
+    if (Capacitor.isNativePlatform()) {
+      CapacitorApp.addListener('backButton', ({ canGoBack }) => {
+        if (!canGoBack) {
+          CapacitorApp.exitApp();
+        } else {
+          window.history.back();
+        }
+      });
+    }
+    return () => {
+      if (Capacitor.isNativePlatform()) {
+        CapacitorApp.removeAllListeners();
+      }
+    };
+  }, []);
 
   // --- ACTIONS ---
   const handleIssueClick = (issue: Issue, e?: React.MouseEvent) => {
