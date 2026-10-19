@@ -342,7 +342,7 @@ const handleDeleteIssue = async (id: string, e?: React.MouseEvent) => {
           const potentialParent = issues.find(i => i.id === similarDocs[0].id);
           assignedParentId = potentialParent?.parentId ? potentialParent.parentId : similarDocs[0].id;
         }
-      }
+      }  
     } catch (err) {
       console.error("Gemini AI Grouping crashed safely.", err);
     }
