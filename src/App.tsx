@@ -25,15 +25,19 @@ const checkContentSafety = async (text: string): Promise<boolean> => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: `Analyze the following student complaint for profanity, hate speech, severe toxicity, or inappropriate language. Respond ONLY with the exact word SAFE or UNSAFE.\n\nText: "${text}"` }] }]
+        contents: [{ parts: [{ text: `Analyze the following student complaint for profanity, hate speech, severe toxicity, or inappropriate language. Respond ONLY with the exact word SAFE or UNSAFE. Do not include any punctuation, periods, or markdown.\n\nText: "${text}"` }] }]
       })
     });
     const data = await response.json();
-    const verdict = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim().toUpperCase() || 'SAFE';
-    return verdict !== 'UNSAFE';
+    
+    // Extract the raw text from Gemini and force it to uppercase
+    const verdict = data.candidates?.[0]?.content?.parts?.[0]?.text?.toUpperCase() || 'SAFE';
+    
+    // Check if the response CONTAINS the word unsafe, ignoring any periods or markdown
+    return !verdict.includes('UNSAFE');
   } catch (error) {
     console.error("AI Moderation Error:", error);
-    return true; // Fail-open so we don't block real tickets if the network drops
+    return true; 
   }
 };
 
@@ -311,7 +315,7 @@ export default function App() {
       if (aiEmbedding) {
         const { data: similarDocs } = await supabase.rpc('match_similar_issues', {
           query_embedding: aiEmbedding,
-          match_threshold: 0.75, 
+          match_threshold: 0.85, 
           match_count: 1 
         });
         
