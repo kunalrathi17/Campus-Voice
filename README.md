@@ -1,4 +1,4 @@
-# 📢 CampusVoice.ai
+# 📢 CampusVoice
 
 > **The AI-Powered Grievance Intelligence System**  
 > Transforming scattered campus complaints into structured, actionable data.
